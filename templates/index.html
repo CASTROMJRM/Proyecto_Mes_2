@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prediccion de calorias quemadas</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="topbar" aria-label="Resumen del modelo">
+      <div>
+        <p class="eyebrow">Modelo desplegado</p>
+        <h1>Prediccion de calorias quemadas</h1>
+      </div>
+      <div class="model-badge">
+        <span>Modelo</span>
+        <strong>{{ model_name }}</strong>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <form class="predictor" method="post" action="/">
+        <div class="section-title">
+          <h2>Entrada de datos</h2>
+          <p>Variables seleccionadas del modelo</p>
+        </div>
+
+        {% if error %}
+          <div class="alert" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <div class="field-grid">
+          <label class="field">
+            <span>Gender</span>
+            <select name="Gender" required>
+              {% for option in gender_options %}
+                <option
+                  value="{{ option.value }}"
+                  {% if values.get("Gender", "") == option.value %}selected{% endif %}
+                >
+                  {{ option.label }}
+                </option>
+              {% endfor %}
+            </select>
+            <small>Sexo registrado en el dataset.</small>
+          </label>
+
+          {% for field in fields %}
+            <label class="field">
+              <span>{{ field.label }}</span>
+              <input
+                type="number"
+                name="{{ field.name }}"
+                min="{{ field.min }}"
+                max="{{ field.max }}"
+                step="{{ field.step }}"
+                value="{{ values.get(field.name, '') }}"
+                required
+              >
+              <small>{{ field.help }} {% if field.unit %}({{ field.unit }}){% endif %}</small>
+            </label>
+          {% endfor %}
+        </div>
+
+        <div class="actions">
+          <button type="submit">Predecir</button>
+        </div>
+      </form>
+
+      <aside class="result-panel" aria-label="Resultado">
+        <div class="section-title">
+          <h2>Resultado</h2>
+          <p>Estimacion del pipeline entrenado</p>
+        </div>
+
+        {% if prediction is not none %}
+          <div class="prediction">
+            <span>Calorias estimadas</span>
+            <strong>{{ prediction }} <span class="unit">{{ prediction_unit }}</span></strong>
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <span>Sin prediccion</span>
+            <strong>Completa el formulario</strong>
+          </div>
+        {% endif %}
+
+        <div class="metadata">
+          <h3>Variables usadas</h3>
+          <ul>
+            {% for column in selected_columns %}
+              <li>{{ column }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>
